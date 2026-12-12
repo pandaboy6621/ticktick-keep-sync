@@ -1,0 +1,11 @@
+services:
+  keep-sync:
+    build: .
+    image: keep-sync:local
+    container_name: keep-sync
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      TZ: ${TZ:-UTC}
+    volumes:
+      - ./data:/data
