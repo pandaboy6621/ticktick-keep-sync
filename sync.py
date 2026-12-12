@@ -137,6 +137,32 @@ def keep_login():
     return keep
 
 
+def keep_order(note, tt_sort):
+    """Wanted item order, or None if the note already looks like that.
+
+    tt_sort: keep item id -> TickTick sortOrder (lower = higher in TickTick).
+    Each top-level item is followed by its indented children.
+    """
+    cur = sorted(note.items, key=lambda i: -int(i.sort))   # Keep: higher sort = higher up
+    pos = {i.id: n for n, i in enumerate(cur)}
+
+    def key(i):
+        s = tt_sort.get(i.id)
+        return (0, s, 0) if s is not None else (1, 0, pos[i.id])
+
+    kids = {}
+    for i in cur:
+        if i.parent_item is not None:
+            kids.setdefault(i.parent_item.id, []).append(i)
+    order = []
+    for root in sorted((i for i in cur if i.parent_item is None), key=key):
+        order.append(root)
+        order += sorted(kids.get(root.id, []), key=key)
+    if len(order) != len(cur) or [i.id for i in order] == [i.id for i in cur]:
+        return None
+    return order
+
+
 def run_once(keep, tt):
     state = load("state.json")
     first = state is None
@@ -244,6 +270,14 @@ def run_once(keep, tt):
 
     if first and not IMPORT_EXISTING:
         seen |= {i.id for i in note.items if i.id not in mapped_keep}
+
+    # 4. order: TickTick items on top in TickTick's order, Keep-only items below in their own order
+    order = keep_order(note, {m["keep"]: want[t][3] for t, m in mp.items() if t in want})
+    if order:
+        def apply(order=order):
+            for n, it in enumerate(order):
+                it.sort = (len(order) - n) * 1024
+        act(f"Keep: reorder {len(order)} items", apply)
 
     if DRY:
         log(f"dry run: {len(changes)} change(s), nothing written")

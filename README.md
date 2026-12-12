@@ -11,6 +11,7 @@ Runs as a small Docker container on any always-on box (home server, NAS, Pi). No
 | Check off or delete an item in Keep | Completes the task in TickTick |
 | Add an item in Keep | Creates a task in TickTick |
 | Edit an item's text in Keep | Renames the task in TickTick |
+| Reorder tasks in TickTick | Reorders them in Keep. TickTick items stay on top; items that only exist in Keep stay below, in their own order |
 
 Only titles are shared: task descriptions never leave TickTick, and Obsidian back-links (`[note](obsidian://…)`) are stripped. List the top-level tasks you want to keep private in `EXCLUDE_TITLES`. They and all their subtasks are never shared.
 
